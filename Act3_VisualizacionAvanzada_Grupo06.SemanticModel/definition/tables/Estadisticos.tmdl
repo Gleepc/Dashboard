@@ -1,0 +1,193 @@
+table Estadisticos
+	lineageTag: b45f769c-482f-4db6-8c09-0d81525681a5
+
+	column 'Order Sum'
+		dataType: double
+		lineageTag: a8ca89af-2219-496a-8fa8-34136aac54ea
+		summarizeBy: sum
+		sourceColumn: Order Sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Order Mediana'
+		dataType: double
+		lineageTag: dc0b1629-0e17-472c-bda5-6ebdf3b94b3c
+		summarizeBy: sum
+		sourceColumn: Order Mediana
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Order Min'
+		dataType: double
+		lineageTag: f695aa66-976e-42da-bad9-a527c4685d93
+		summarizeBy: sum
+		sourceColumn: Order Min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Order Max'
+		dataType: double
+		lineageTag: fb6e46cf-cfee-491d-a979-60a5f50e4d38
+		summarizeBy: sum
+		sourceColumn: Order Max
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Order Prom'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 975d94a4-7cb9-458b-b41f-8af89dda81b6
+		summarizeBy: sum
+		sourceColumn: Order Prom
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Price Prom'
+		dataType: double
+		formatString: 0.00
+		lineageTag: fa35a181-88bf-4d4e-9c5d-8ca0ca58654d
+		summarizeBy: sum
+		sourceColumn: Unit Price Prom
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Price Mediana'
+		dataType: double
+		lineageTag: 850f08c6-b097-4687-999d-3ba69e737e7d
+		summarizeBy: sum
+		sourceColumn: Unit Price Mediana
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Unit Price Min'
+		dataType: double
+		lineageTag: 82d1784b-2989-494a-9c0d-27b3f7ea8ec6
+		summarizeBy: sum
+		sourceColumn: Unit Price Min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Unit Price Max'
+		dataType: double
+		lineageTag: dc65d75f-076f-4435-a511-5df9a7747cc2
+		summarizeBy: sum
+		sourceColumn: Unit Price Max
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales Sum'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 2535ad1d-77d7-4897-b5db-9823ba276904
+		summarizeBy: sum
+		sourceColumn: Sales Sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales Prom'
+		dataType: double
+		formatString: 0.00
+		lineageTag: fc8771db-f1b9-41de-898e-63b82aeff700
+		summarizeBy: sum
+		sourceColumn: Sales Prom
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales Mediana'
+		dataType: double
+		lineageTag: da199aab-a113-4ff0-8686-180bce459c23
+		summarizeBy: sum
+		sourceColumn: Sales Mediana
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales Min'
+		dataType: double
+		lineageTag: 72ec1459-357b-4ffe-a065-1bd6cb4de5dd
+		summarizeBy: sum
+		sourceColumn: Sales Min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales Max'
+		dataType: double
+		lineageTag: e4503901-6452-4ee5-9340-87ca93e6f83d
+		summarizeBy: sum
+		sourceColumn: Sales Max
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Prod Cost Prom'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 8b294f89-6b12-4cf0-8068-91950ec493c5
+		summarizeBy: sum
+		sourceColumn: Prod Cost Prom
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Prod Cost Mediana'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 6f60af7d-52d4-487d-8495-40ec6a9349dd
+		summarizeBy: sum
+		sourceColumn: Prod Cost Mediana
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Prod Cost Min'
+		dataType: double
+		lineageTag: 9d27d459-2788-4c1c-a52d-2ef0109fae48
+		summarizeBy: sum
+		sourceColumn: Prod Cost Min
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Prod Cost Max'
+		dataType: double
+		formatString: 0.00
+		lineageTag: 957fc2fb-66c7-4609-9c14-3ae9358894a4
+		summarizeBy: sum
+		sourceColumn: Prod Cost Max
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Estadisticos = m
+		mode: import
+		source =
+				let
+				    Origen = Excel.Workbook(File.Contents("C:\Users\angie\OneDrive\Desktop\MAESTRIA\CLASES\Visualización Avanzada y Automatización del Análisis de Datos\Actividad 2\AdventureWorks.xlsx"), null, true),
+				    Sales_data_Sheet = Origen{[Item="Sales_data",Kind="Sheet"]}[Data],
+				    #"Encabezados promovidos" = Table.PromoteHeaders(Sales_data_Sheet, [PromoteAllScalars=true]),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Encabezados promovidos",{{"SalesOrderLineKey", Int64.Type}, {"ResellerKey", Int64.Type}, {"CustomerKey", Int64.Type}, {"ProductKey", Int64.Type}, {"OrderDateKey", Int64.Type}, {"DueDateKey", Int64.Type}, {"ShipDateKey", Int64.Type}, {"SalesTerritoryKey", Int64.Type}, {"Order Quantity", Int64.Type}, {"Unit Price", type number}, {"Extended Amount", type number}, {"Unit Price Discount Pct", Int64.Type}, {"Product Standard Cost", type number}, {"Total Product Cost", type number}, {"Sales Amount", type number}}),
+				    #"Otras columnas quitadas" = Table.SelectColumns(#"Tipo cambiado",{"Order Quantity", "Unit Price", "Total Product Cost", "Sales Amount"}),
+				    #"Filas agrupadas" = Table.Group(#"Otras columnas quitadas", {}, {{"Order Sum", each List.Sum([Order Quantity]), type nullable number}, {"Order Mediana", each List.Median([Order Quantity]), type nullable number}, {"Order Min", each List.Min([Order Quantity]), type nullable number}, {"Order Max", each List.Max([Order Quantity]), type nullable number}, {"Order Prom", each List.Average([Order Quantity]), type nullable number}, {"Unit Price Prom", each List.Average([Unit Price]), type nullable number}, {"Unit Price Mediana", each List.Median([Unit Price]), type nullable number}, {"Unit Price Min", each List.Min([Unit Price]), type nullable number}, {"Unit Price Max", each List.Max([Unit Price]), type nullable number}, {"Sales Sum", each List.Sum([Sales Amount]), type nullable number}, {"Sales Prom", each List.Average([Sales Amount]), type nullable number}, {"Sales Mediana", each List.Median([Sales Amount]), type nullable number}, {"Sales Min", each List.Min([Sales Amount]), type nullable number}, {"Sales Max", each List.Max([Sales Amount]), type nullable number}, {"Prod Cost Prom", each List.Average([Total Product Cost]), type nullable number}, {"Prod Cost Mediana", each List.Median([Total Product Cost]), type nullable number}, {"Prod Cost Min", each List.Min([Total Product Cost]), type nullable number}, {"Prod Cost Max", each List.Max([Total Product Cost]), type nullable number}})
+				in
+				    #"Filas agrupadas"
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

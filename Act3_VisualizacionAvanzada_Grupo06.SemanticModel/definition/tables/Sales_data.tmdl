@@ -1,0 +1,176 @@
+table Sales_data
+	lineageTag: d75679c7-5298-4eef-8efd-f09ae4e0782c
+
+	measure promedio = AVERAGE(Sales_data[Sales Amount])
+		lineageTag: 01a11bf4-5895-4fd1-8a89-780e096a00d3
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	measure 'YoY% de Suma de Sales Amount' =
+			
+			IF(
+				ISFILTERED('Date_data'[Date]),
+				ERROR("La medida rápida de inteligencia de tiempo solo se puede agrupar o filtrar mediante la jerarquía de datos proporcionada por Power BI o por la columna de datos principal."),
+				VAR __PREV_YEAR =
+					CALCULATE(
+						SUM('Sales_data'[Sales Amount]),
+						DATEADD('Date_data'[Date].[Date], -1, YEAR)
+					)
+				RETURN
+					DIVIDE(SUM('Sales_data'[Sales Amount]) - __PREV_YEAR, __PREV_YEAR)
+			)
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: a6ced543-a773-4258-9ed6-ac92ee0ca9ad
+
+		extendedProperty MeasureTemplate =
+				{
+				  "version": 0,
+				  "daxTemplateName": "YearOverYear"
+				}
+
+		changedProperty = FormatString
+
+	column SalesOrderLineKey
+		dataType: int64
+		formatString: 0
+		lineageTag: c3c4e021-c9fb-46d8-a8d0-de3e053a54e2
+		summarizeBy: none
+		sourceColumn: SalesOrderLineKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column ProductKey
+		dataType: int64
+		formatString: 0
+		lineageTag: a570be52-5679-494c-a89f-f15d2b0029c8
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column OrderDateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: b8855702-c89b-40fc-ad9e-adc33199b328
+		summarizeBy: none
+		sourceColumn: OrderDateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesTerritoryKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 0d670c57-10b4-4ef4-8658-ea1c93444261
+		summarizeBy: none
+		sourceColumn: SalesTerritoryKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Order Quantity'
+		dataType: int64
+		formatString: 0
+		lineageTag: cbe6ba1a-8c85-4ed5-b890-d1f23b5ab8f1
+		summarizeBy: sum
+		sourceColumn: Order Quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Unit Price'
+		dataType: double
+		lineageTag: 8894ac71-b661-45bd-97ab-3f1d7d8f8615
+		summarizeBy: sum
+		sourceColumn: Unit Price
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Total Product Cost'
+		dataType: double
+		lineageTag: 9c24a4eb-9efe-40c6-b549-da1d4d81d78a
+		summarizeBy: sum
+		sourceColumn: Total Product Cost
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'Sales Amount'
+		dataType: double
+		lineageTag: c6052ac2-3b58-4a11-9265-7f03f176feaa
+		summarizeBy: sum
+		sourceColumn: Sales Amount
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Rentabilidad = Sales_data[Sales Amount]-Sales_data[Total Product Cost]
+		lineageTag: 6f472275-b6b6-442b-8dfe-4e6dfd4c838d
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column Margen = (Sales_data[Sales Amount]- Sales_data[Total Product Cost])/Sales_data[Sales Amount]
+		formatString: 0.00\ %;-0.00\ %;0.00\ %
+		lineageTag: 5386c2c6-92b2-4f92-bd4b-d9174263b0b5
+		summarizeBy: sum
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Margen de Rentabilidad'
+		dataType: double
+		lineageTag: d70530b3-5ed7-494d-9eab-1e86eab3627e
+		summarizeBy: sum
+		sourceColumn: Margen de Rentabilidad
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column 'M. Rentabilidad'
+		dataType: double
+		lineageTag: 21a99ab2-d1e3-483b-9223-ed40e818a248
+		summarizeBy: sum
+		sourceColumn: M. Rentabilidad
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition Sales_data = m
+		mode: import
+		source =
+				let
+				   Origen = SharePoint.Files("https://alumnosunir-my.sharepoint.com/personal/angie_vallemere5559_comunidadunir_net", [ApiVersion = 15]),
+				    #"Filas filtradas" = Table.SelectRows(Origen, each ([Name] = "AdventureWorks.xlsx")),
+				    #"Archivos ocultos filtrados1" = Table.SelectRows(#"Filas filtradas", each [Attributes]?[Hidden]? <> true),
+				    #"Invocar función personalizada1" = Table.AddColumn(#"Archivos ocultos filtrados1", "Transformar archivo", each #"Transformar archivo"([Content])),
+				    #"Columnas con nombre cambiado1" = Table.RenameColumns(#"Invocar función personalizada1", {"Name", "Source.Name"}),
+				    #"Archivos ocultos filtrados2" = Table.SelectRows(#"Columnas con nombre cambiado1", each [Attributes]?[Hidden]? <> true),
+				    #"Invocar función personalizada2" = Table.AddColumn(#"Archivos ocultos filtrados2", "Transformar archivo (3)", each #"Transformar archivo (3)"([Content])),
+				    #"Archivos ocultos filtrados3" = Table.SelectRows(#"Invocar función personalizada2", each [Attributes]?[Hidden]? <> true),
+				    #"Invocar función personalizada3" = Table.AddColumn(#"Archivos ocultos filtrados3", "Transformar archivo (4)", each #"Transformar archivo (4)"([Content])),
+				    #"Archivos ocultos filtrados4" = Table.SelectRows(#"Invocar función personalizada3", each [Attributes]?[Hidden]? <> true),
+				    #"Invocar función personalizada4" = Table.AddColumn(#"Archivos ocultos filtrados4", "Transformar archivo (5)", each #"Transformar archivo (5)"([Content])),
+				    #"Archivos ocultos filtrados5" = Table.SelectRows(#"Invocar función personalizada4", each [Attributes]?[Hidden]? <> true),
+				    #"Invocar función personalizada5" = Table.AddColumn(#"Archivos ocultos filtrados5", "Transformar archivo (6)", each #"Transformar archivo (6)"([Content])),
+				    #"Archivos ocultos filtrados6" = Table.SelectRows(#"Invocar función personalizada5", each [Attributes]?[Hidden]? <> true),
+				    #"Invocar función personalizada6" = Table.AddColumn(#"Archivos ocultos filtrados6", "Transformar archivo (7)", each #"Transformar archivo (7)"([Content])),
+				    #"Otras columnas quitadas1" = Table.SelectColumns(#"Invocar función personalizada6", {"Transformar archivo (7)"}),
+				    #"Columna de tabla expandida1" = Table.ExpandTableColumn(#"Otras columnas quitadas1", "Transformar archivo (7)", Table.ColumnNames(#"Transformar archivo (7)"(#"Archivo de ejemplo (7)"))),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Columna de tabla expandida1",{{"SalesOrderLineKey", Int64.Type}, {"ResellerKey", Int64.Type}, {"CustomerKey", Int64.Type}, {"ProductKey", Int64.Type}, {"OrderDateKey", Int64.Type}, {"DueDateKey", Int64.Type}, {"ShipDateKey", Int64.Type}, {"SalesTerritoryKey", Int64.Type}, {"Order Quantity", Int64.Type}, {"Unit Price", type number}, {"Extended Amount", type number}, {"Unit Price Discount Pct", Int64.Type}, {"Product Standard Cost", type number}, {"Total Product Cost", type number}, {"Sales Amount", type number}}),
+				     #"Otras columnas quitadas" = Table.SelectColumns(#"Tipo cambiado",{"SalesOrderLineKey", "ProductKey", "OrderDateKey", "SalesTerritoryKey", "Order Quantity", "Unit Price", "Total Product Cost", "Sales Amount"}),
+				    #"Personalizada agregada" = Table.AddColumn(#"Otras columnas quitadas", "Margen de Rentabilidad", each ([Sales Amount]-[Total Product Cost])/[Sales Amount]),
+				    #"Tipo cambiado1" = Table.TransformColumnTypes(#"Personalizada agregada",{{"Margen de Rentabilidad", Percentage.Type}}),
+				    #"Personalizada agregada1" = Table.AddColumn(#"Tipo cambiado1", "M. Rentabilidad", each [Sales Amount]-[Total Product Cost]),
+				    #"Tipo cambiado2" = Table.TransformColumnTypes(#"Personalizada agregada1",{{"M. Rentabilidad", type number}})
+				in
+				    #"Tipo cambiado2"
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

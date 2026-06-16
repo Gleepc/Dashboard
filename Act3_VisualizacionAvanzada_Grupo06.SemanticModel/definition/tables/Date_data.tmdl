@@ -1,0 +1,50 @@
+table Date_data
+	lineageTag: fd6b571c-ffc0-454e-903f-2d8b7485dd40
+
+	column DateKey
+		dataType: int64
+		formatString: 0
+		lineageTag: 420277d9-6a36-4178-a5f0-f6072f3f0af3
+		summarizeBy: none
+		sourceColumn: DateKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Date
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 673dbffe-0acc-4f3b-a56b-b5973becc243
+		summarizeBy: none
+		sourceColumn: Date
+
+		variation Variación
+			isDefault
+			relationship: 85950313-ea47-4dd1-89bf-7416bb3d5ecb
+			defaultHierarchy: LocalDateTable_7e6a95ff-32d1-4303-b833-60da187f0ce8.'Jerarquía de fechas'
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	partition Date_data = m
+		mode: import
+		source =
+				let
+				    Origen = SharePoint.Files("https://alumnosunir-my.sharepoint.com/personal/angie_vallemere5559_comunidadunir_net", [ApiVersion = 15]),
+				    #"Filas filtradas" = Table.SelectRows(Origen, each ([Name] = "AdventureWorks.xlsx")),
+				    #"Archivos ocultos filtrados1" = Table.SelectRows(#"Filas filtradas", each [Attributes]?[Hidden]? <> true),
+				    #"Invocar función personalizada1" = Table.AddColumn(#"Archivos ocultos filtrados1", "Transformar archivo", each #"Transformar archivo"([Content])),
+				    #"Columnas con nombre cambiado1" = Table.RenameColumns(#"Invocar función personalizada1", {"Name", "Source.Name"}),
+				    #"Archivos ocultos filtrados2" = Table.SelectRows(#"Columnas con nombre cambiado1", each [Attributes]?[Hidden]? <> true),
+				    #"Invocar función personalizada2" = Table.AddColumn(#"Archivos ocultos filtrados2", "Transformar archivo (3)", each #"Transformar archivo (3)"([Content])),
+				    #"Otras columnas quitadas1" = Table.SelectColumns(#"Invocar función personalizada2", {"Transformar archivo (3)"}),
+				    #"Columna de tabla expandida1" = Table.ExpandTableColumn(#"Otras columnas quitadas1", "Transformar archivo (3)", Table.ColumnNames(#"Transformar archivo (3)"(#"Archivo de ejemplo (3)"))),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Columna de tabla expandida1",{{"DateKey", Int64.Type}, {"Date", type date}, {"Fiscal Year", type text}, {"Fiscal Quarter", type text}, {"Month", type date}, {"Full Date", type date}, {"MonthKey", Int64.Type}}),
+				    #"Otras columnas quitadas" = Table.SelectColumns(#"Tipo cambiado",{"DateKey", "Date"})
+				in
+				    #"Otras columnas quitadas"
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

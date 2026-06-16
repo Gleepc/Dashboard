@@ -1,0 +1,76 @@
+table Product_data
+	lineageTag: 6f98df45-0d1e-4058-a705-bfbd5f3da1fa
+
+	column ProductKey
+		dataType: int64
+		formatString: 0
+		lineageTag: d09fc1c8-e40d-42ea-a093-ffc4f7e8f3c2
+		summarizeBy: none
+		sourceColumn: ProductKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column Product
+		dataType: string
+		lineageTag: f3fcc690-eb4c-4847-b103-8f56f1135685
+		summarizeBy: none
+		sourceColumn: Product
+
+		annotation SummarizationSetBy = Automatic
+
+	column Color
+		dataType: string
+		lineageTag: fe5763a4-4f32-46cb-a167-e2b3ea79063a
+		summarizeBy: none
+		sourceColumn: Color
+
+		annotation SummarizationSetBy = Automatic
+
+	column Model
+		dataType: string
+		lineageTag: a8f42487-151a-46f9-9512-7be65603dc13
+		summarizeBy: none
+		sourceColumn: Model
+
+		annotation SummarizationSetBy = Automatic
+
+	column Subcategory
+		dataType: string
+		lineageTag: a07c9972-4a20-4365-8fc6-1dd6dd854ecb
+		summarizeBy: none
+		sourceColumn: Subcategory
+
+		annotation SummarizationSetBy = Automatic
+
+	column Category
+		dataType: string
+		lineageTag: d1f0ad1e-8727-4e0d-858e-4dcdb4b4e5f1
+		summarizeBy: none
+		sourceColumn: Category
+
+		annotation SummarizationSetBy = Automatic
+
+	partition Product_data = m
+		mode: import
+		source =
+				let
+				    Origen = SharePoint.Files("https://alumnosunir-my.sharepoint.com/personal/angie_vallemere5559_comunidadunir_net", [ApiVersion = 15]),
+				    #"Filas filtradas" = Table.SelectRows(Origen, each ([Name] = "AdventureWorks.xlsx")),
+				    #"Archivos ocultos filtrados1" = Table.SelectRows(#"Filas filtradas", each [Attributes]?[Hidden]? <> true),
+				    #"Invocar función personalizada1" = Table.AddColumn(#"Archivos ocultos filtrados1", "Transformar archivo", each #"Transformar archivo"([Content])),
+				    #"Columnas con nombre cambiado1" = Table.RenameColumns(#"Invocar función personalizada1", {"Name", "Source.Name"}),
+				    #"Archivos ocultos filtrados2" = Table.SelectRows(#"Columnas con nombre cambiado1", each [Attributes]?[Hidden]? <> true),
+				    #"Invocar función personalizada2" = Table.AddColumn(#"Archivos ocultos filtrados2", "Transformar archivo (3)", each #"Transformar archivo (3)"([Content])),
+				    #"Archivos ocultos filtrados3" = Table.SelectRows(#"Invocar función personalizada2", each [Attributes]?[Hidden]? <> true),
+				    #"Invocar función personalizada3" = Table.AddColumn(#"Archivos ocultos filtrados3", "Transformar archivo (4)", each #"Transformar archivo (4)"([Content])),
+				    #"Otras columnas quitadas1" = Table.SelectColumns(#"Invocar función personalizada3", {"Transformar archivo (4)"}),
+				    #"Columna de tabla expandida1" = Table.ExpandTableColumn(#"Otras columnas quitadas1", "Transformar archivo (4)", Table.ColumnNames(#"Transformar archivo (4)"(#"Archivo de ejemplo (4)"))),
+				    #"Tipo cambiado" = Table.TransformColumnTypes(#"Columna de tabla expandida1",{{"ProductKey", Int64.Type}, {"SKU", type text}, {"Product", type text}, {"Standard Cost", type number}, {"Color", type text}, {"List Price", type number}, {"Model", type text}, {"Subcategory", type text}, {"Category", type text}}),
+				    #"Otras columnas quitadas" = Table.SelectColumns(#"Tipo cambiado",{"ProductKey", "Product", "Color", "Model", "Subcategory", "Category"})
+				in
+				    #"Otras columnas quitadas"
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

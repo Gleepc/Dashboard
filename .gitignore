@@ -1,0 +1,10 @@
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Ignorar archivos temporales y copias de seguridad de Power BI
+*.pbi
+*.pbit
+*.pbix
+
+# Ignorar datos locales del modelo que se cargan al trabajar
+.temp/

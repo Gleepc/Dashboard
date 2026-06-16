@@ -1,0 +1,11 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/gitIntegration/platformProperties/2.0.0/schema.json",
+  "metadata": {
+    "type": "Report",
+    "displayName": "Act3_VisualizacionAvanzada_Grupo06"
+  },
+  "config": {
+    "version": "2.0",
+    "logicalId": "2b4cc0f8-2a0f-4d65-b60c-64128078a80a"
+  }
+}

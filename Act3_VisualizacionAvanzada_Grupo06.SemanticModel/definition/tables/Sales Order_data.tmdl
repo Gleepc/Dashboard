@@ -1,0 +1,61 @@
+table 'Sales Order_data'
+	lineageTag: 2a8c73bf-5000-4ab4-93d8-a1223cb8107c
+
+	column Channel
+		dataType: string
+		lineageTag: 50a1f457-ff15-4432-83b4-ba847de0e938
+		summarizeBy: none
+		sourceColumn: Channel
+
+		annotation SummarizationSetBy = Automatic
+
+	column SalesOrderLineKey
+		dataType: int64
+		formatString: 0
+		lineageTag: c991b2be-db0e-4bd2-8c56-0141d21e4dfe
+		summarizeBy: none
+		sourceColumn: SalesOrderLineKey
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales Order'
+		dataType: string
+		lineageTag: 2cf2782f-11d0-4b79-8f6f-1582b599f071
+		summarizeBy: none
+		sourceColumn: Sales Order
+
+		annotation SummarizationSetBy = Automatic
+
+	column 'Sales Order Line'
+		dataType: string
+		lineageTag: e5ca3656-0748-412b-9ab6-88bb9ebb92de
+		summarizeBy: none
+		sourceColumn: Sales Order Line
+
+		annotation SummarizationSetBy = Automatic
+
+	partition 'Sales Order_data' = m
+		mode: import
+		source =
+				let
+				        Origen = SharePoint.Files("https://alumnosunir-my.sharepoint.com/personal/angie_vallemere5559_comunidadunir_net", [ApiVersion = 15]),
+				        #"Filas filtradas" = Table.SelectRows(Origen, each ([Name] = "AdventureWorks.xlsx")),
+				        #"Archivos ocultos filtrados1" = Table.SelectRows(#"Filas filtradas", each [Attributes]?[Hidden]? <> true),
+				        #"Invocar función personalizada1" = Table.AddColumn(#"Archivos ocultos filtrados1", "Transformar archivo", each #"Transformar archivo"([Content])),
+				        #"Columnas con nombre cambiado1" = Table.RenameColumns(#"Invocar función personalizada1", {"Name", "Source.Name"}),
+				        #"Archivos ocultos filtrados2" = Table.SelectRows(#"Columnas con nombre cambiado1", each [Attributes]?[Hidden]? <> true),
+				        #"Invocar función personalizada2" = Table.AddColumn(#"Archivos ocultos filtrados2", "Transformar archivo (3)", each #"Transformar archivo (3)"([Content])),
+				        #"Archivos ocultos filtrados3" = Table.SelectRows(#"Invocar función personalizada2", each [Attributes]?[Hidden]? <> true),
+				        #"Invocar función personalizada3" = Table.AddColumn(#"Archivos ocultos filtrados3", "Transformar archivo (4)", each #"Transformar archivo (4)"([Content])),
+				        #"Archivos ocultos filtrados4" = Table.SelectRows(#"Invocar función personalizada3", each [Attributes]?[Hidden]? <> true),
+				        #"Invocar función personalizada4" = Table.AddColumn(#"Archivos ocultos filtrados4", "Transformar archivo (5)", each #"Transformar archivo (5)"([Content])),
+				        #"Otras columnas quitadas1" = Table.SelectColumns(#"Invocar función personalizada4", {"Transformar archivo (5)"}),
+				        #"Columna de tabla expandida1" = Table.ExpandTableColumn(#"Otras columnas quitadas1", "Transformar archivo (5)", Table.ColumnNames(#"Transformar archivo (5)"(#"Archivo de ejemplo (5)"))),
+				        #"Tipo cambiado" = Table.TransformColumnTypes(#"Columna de tabla expandida1",{{"Channel", type text}, {"SalesOrderLineKey", Int64.Type}, {"Sales Order", type text}, {"Sales Order Line", type text}})
+				in
+				    #"Tipo cambiado"
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Table
+

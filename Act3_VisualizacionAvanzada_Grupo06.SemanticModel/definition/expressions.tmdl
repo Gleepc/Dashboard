@@ -1,0 +1,384 @@
+expression Parámetro1 = #"Archivo de ejemplo" meta [IsParameterQuery=true, BinaryIdentifier=#"Archivo de ejemplo", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: d0a7b69e-4fe1-4dfd-90af-c5b02cf63dd4
+	queryGroup: 'Transformar archivo de Consulta1\Consultas auxiliares'
+
+	annotation PBI_ResultType = Binary
+
+expression Parámetro2 = #"Archivo de ejemplo (3)" meta [IsParameterQuery=true, BinaryIdentifier=#"Archivo de ejemplo (3)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 99826658-c87f-4103-b88a-169334816270
+	queryGroup: 'Transformar archivo de Customer_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_ResultType = Binary
+
+expression Parámetro3 = #"Archivo de ejemplo (4)" meta [IsParameterQuery=true, BinaryIdentifier=#"Archivo de ejemplo (4)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 574ee7cf-e35f-406c-90dd-7d44b35c9751
+	queryGroup: 'Transformar archivo de Date_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_ResultType = Binary
+
+expression Parámetro4 = #"Archivo de ejemplo (5)" meta [IsParameterQuery=true, BinaryIdentifier=#"Archivo de ejemplo (5)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 3f890fe2-08f7-4cbe-9e45-cd2f0d9a66e4
+	queryGroup: 'Transformar archivo de Product_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_ResultType = Binary
+
+expression Parámetro5 = #"Archivo de ejemplo (6)" meta [IsParameterQuery=true, BinaryIdentifier=#"Archivo de ejemplo (6)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 43898ef6-56bd-4d2c-86fa-e17102081e5f
+	queryGroup: 'Transformar archivo de Sales Order_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_ResultType = Binary
+
+expression Parámetro6 = #"Archivo de ejemplo (7)" meta [IsParameterQuery=true, BinaryIdentifier=#"Archivo de ejemplo (7)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 52ea2a69-e532-45bd-9988-a6c2cb51b64b
+	queryGroup: 'Transformar archivo de Sales Territory_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_ResultType = Binary
+
+expression Parámetro7 = #"Archivo de ejemplo (2)" meta [IsParameterQuery=true, BinaryIdentifier=#"Archivo de ejemplo (2)", Type="Binary", IsParameterQueryRequired=true]
+	lineageTag: 60d61dd4-07df-460e-9f75-bdb0e7c77584
+	queryGroup: 'Transformar archivo de Sales_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transformar archivo de ejemplo' =
+		let
+		    Origen = Excel.Workbook(Parámetro1, null, true),
+		    Customer_data_Sheet = Origen{[Item="Customer_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(Customer_data_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+	lineageTag: db30ab39-c833-4997-84e9-706eb54343ff
+	queryGroup: 'Transformar archivo de Consulta1'
+
+	annotation PBI_ResultType = Table
+
+expression 'Archivo de ejemplo' =
+		let
+		    Origen = SharePoint.Files("https://alumnosunir-my.sharepoint.com/personal/angie_vallemere5559_comunidadunir_net", [ApiVersion = 15]),
+		    #"Filas filtradas" = Table.SelectRows(Origen, each ([Name] = "AdventureWorks.xlsx")),
+		    Navegación1 = #"Filas filtradas"{0}[Content]
+		in
+		    Navegación1
+	lineageTag: e13200ff-90f6-425a-9b08-4d309aff4bb4
+	queryGroup: 'Transformar archivo de Consulta1\Consultas auxiliares'
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transformar archivo' =
+		let
+		    Origen = (Parámetro1 as binary) => let
+		    Origen = Excel.Workbook(Parámetro1, null, true),
+		    Customer_data_Sheet = Origen{[Item="Customer_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(Customer_data_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+		in
+		    Origen
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transformar archivo de ejemplo""}" ]
+	lineageTag: f8250f49-665c-4a75-981b-3c17e02aa691
+	queryGroup: 'Transformar archivo de Consulta1\Consultas auxiliares'
+
+	annotation PBI_ResultType = Function
+
+expression 'Transformar archivo de ejemplo (2)' =
+		let
+		    Origen = Excel.Workbook(Parámetro2, null, true),
+		    Date_data_Sheet = Origen{[Item="Date_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(Date_data_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+	lineageTag: 513af8ad-88ea-4fd5-895f-f38716143933
+	queryGroup: 'Transformar archivo de Customer_data2 (2)'
+
+	annotation PBI_ResultType = Table
+
+expression 'Archivo de ejemplo (3)' =
+		let
+		    Origen = SharePoint.Files("https://alumnosunir-my.sharepoint.com/personal/angie_vallemere5559_comunidadunir_net", [ApiVersion = 15]),
+		    #"Filas filtradas" = Table.SelectRows(Origen, each ([Name] = "AdventureWorks.xlsx")),
+		    #"Archivos ocultos filtrados1" = Table.SelectRows(#"Filas filtradas", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada1" = Table.AddColumn(#"Archivos ocultos filtrados1", "Transformar archivo", each #"Transformar archivo"([Content])),
+		    #"Columnas con nombre cambiado1" = Table.RenameColumns(#"Invocar función personalizada1", {"Name", "Source.Name"}),
+		    Navegación1 = #"Columnas con nombre cambiado1"{0}[Content]
+		in
+		    Navegación1
+	lineageTag: bbd954ff-b451-447b-a763-aada5af5bc38
+	queryGroup: 'Transformar archivo de Customer_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transformar archivo (3)' =
+		let
+		    Origen = (Parámetro2 as binary) => let
+		    Origen = Excel.Workbook(Parámetro2, null, true),
+		    Date_data_Sheet = Origen{[Item="Date_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(Date_data_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+		in
+		    Origen
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transformar archivo de ejemplo (2)""}" ]
+	lineageTag: 10ee4085-9de8-4b5a-804e-83328ad44985
+	queryGroup: 'Transformar archivo de Customer_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_ResultType = Function
+
+expression 'Transformar archivo de ejemplo (3)' =
+		let
+		    Origen = Excel.Workbook(Parámetro3, null, true),
+		    Product_data_Sheet = Origen{[Item="Product_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(Product_data_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+	lineageTag: 46b67e2e-2b47-4299-8974-8f1c66d94c95
+	queryGroup: 'Transformar archivo de Date_data2 (2)'
+
+	annotation PBI_ResultType = Table
+
+expression 'Archivo de ejemplo (4)' =
+		let
+		    Origen = SharePoint.Files("https://alumnosunir-my.sharepoint.com/personal/angie_vallemere5559_comunidadunir_net", [ApiVersion = 15]),
+		    #"Filas filtradas" = Table.SelectRows(Origen, each ([Name] = "AdventureWorks.xlsx")),
+		    #"Archivos ocultos filtrados1" = Table.SelectRows(#"Filas filtradas", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada1" = Table.AddColumn(#"Archivos ocultos filtrados1", "Transformar archivo", each #"Transformar archivo"([Content])),
+		    #"Columnas con nombre cambiado1" = Table.RenameColumns(#"Invocar función personalizada1", {"Name", "Source.Name"}),
+		    #"Archivos ocultos filtrados2" = Table.SelectRows(#"Columnas con nombre cambiado1", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada2" = Table.AddColumn(#"Archivos ocultos filtrados2", "Transformar archivo (3)", each #"Transformar archivo (3)"([Content])),
+		    Navegación1 = #"Invocar función personalizada2"{0}[Content]
+		in
+		    Navegación1
+	lineageTag: 3ce11235-a6fe-48c5-b197-335dcf97d81e
+	queryGroup: 'Transformar archivo de Date_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transformar archivo (4)' =
+		let
+		    Origen = (Parámetro3 as binary) => let
+		    Origen = Excel.Workbook(Parámetro3, null, true),
+		    Product_data_Sheet = Origen{[Item="Product_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(Product_data_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+		in
+		    Origen
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transformar archivo de ejemplo (3)""}" ]
+	lineageTag: 4dc550b6-bea1-4a2e-a019-91179a7adedd
+	queryGroup: 'Transformar archivo de Date_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_ResultType = Function
+
+expression 'Transformar archivo de ejemplo (4)' =
+		let
+		    Origen = Excel.Workbook(Parámetro4, null, true),
+		    #"Sales Order_data_Sheet" = Origen{[Item="Sales Order_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(#"Sales Order_data_Sheet", [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+	lineageTag: fb509840-c217-412d-b5e8-ef56b7cfaf9e
+	queryGroup: 'Transformar archivo de Product_data2 (2)'
+
+	annotation PBI_ResultType = Table
+
+expression 'Archivo de ejemplo (5)' =
+		let
+		    Origen = SharePoint.Files("https://alumnosunir-my.sharepoint.com/personal/angie_vallemere5559_comunidadunir_net", [ApiVersion = 15]),
+		    #"Filas filtradas" = Table.SelectRows(Origen, each ([Name] = "AdventureWorks.xlsx")),
+		    #"Archivos ocultos filtrados1" = Table.SelectRows(#"Filas filtradas", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada1" = Table.AddColumn(#"Archivos ocultos filtrados1", "Transformar archivo", each #"Transformar archivo"([Content])),
+		    #"Columnas con nombre cambiado1" = Table.RenameColumns(#"Invocar función personalizada1", {"Name", "Source.Name"}),
+		    #"Archivos ocultos filtrados2" = Table.SelectRows(#"Columnas con nombre cambiado1", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada2" = Table.AddColumn(#"Archivos ocultos filtrados2", "Transformar archivo (3)", each #"Transformar archivo (3)"([Content])),
+		    #"Archivos ocultos filtrados3" = Table.SelectRows(#"Invocar función personalizada2", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada3" = Table.AddColumn(#"Archivos ocultos filtrados3", "Transformar archivo (4)", each #"Transformar archivo (4)"([Content])),
+		    Navegación1 = #"Invocar función personalizada3"{0}[Content]
+		in
+		    Navegación1
+	lineageTag: f9c39c9a-2293-4bc0-8493-58db6ec025ed
+	queryGroup: 'Transformar archivo de Product_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transformar archivo (5)' =
+		let
+		    Origen = (Parámetro4 as binary) => let
+		    Origen = Excel.Workbook(Parámetro4, null, true),
+		    #"Sales Order_data_Sheet" = Origen{[Item="Sales Order_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(#"Sales Order_data_Sheet", [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+		in
+		    Origen
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transformar archivo de ejemplo (4)""}" ]
+	lineageTag: adfa0214-79f8-428a-a939-1cc69fea684d
+	queryGroup: 'Transformar archivo de Product_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_ResultType = Function
+
+expression 'Transformar archivo de ejemplo (5)' =
+		let
+		    Origen = Excel.Workbook(Parámetro5, null, true),
+		    #"Sales Territory_data_Sheet" = Origen{[Item="Sales Territory_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(#"Sales Territory_data_Sheet", [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+	lineageTag: c43ef7f3-fc46-4daa-b16e-1a31c351e8b4
+	queryGroup: 'Transformar archivo de Sales Order_data2 (2)'
+
+	annotation PBI_ResultType = Table
+
+expression 'Archivo de ejemplo (6)' =
+		let
+		    Origen = SharePoint.Files("https://alumnosunir-my.sharepoint.com/personal/angie_vallemere5559_comunidadunir_net", [ApiVersion = 15]),
+		    #"Filas filtradas" = Table.SelectRows(Origen, each ([Name] = "AdventureWorks.xlsx")),
+		    #"Archivos ocultos filtrados1" = Table.SelectRows(#"Filas filtradas", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada1" = Table.AddColumn(#"Archivos ocultos filtrados1", "Transformar archivo", each #"Transformar archivo"([Content])),
+		    #"Columnas con nombre cambiado1" = Table.RenameColumns(#"Invocar función personalizada1", {"Name", "Source.Name"}),
+		    #"Archivos ocultos filtrados2" = Table.SelectRows(#"Columnas con nombre cambiado1", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada2" = Table.AddColumn(#"Archivos ocultos filtrados2", "Transformar archivo (3)", each #"Transformar archivo (3)"([Content])),
+		    #"Archivos ocultos filtrados3" = Table.SelectRows(#"Invocar función personalizada2", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada3" = Table.AddColumn(#"Archivos ocultos filtrados3", "Transformar archivo (4)", each #"Transformar archivo (4)"([Content])),
+		    #"Archivos ocultos filtrados4" = Table.SelectRows(#"Invocar función personalizada3", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada4" = Table.AddColumn(#"Archivos ocultos filtrados4", "Transformar archivo (5)", each #"Transformar archivo (5)"([Content])),
+		    Navegación1 = #"Invocar función personalizada4"{0}[Content]
+		in
+		    Navegación1
+	lineageTag: 2fdb9a1d-9240-44bc-aa6a-e4c37c9a0c29
+	queryGroup: 'Transformar archivo de Sales Order_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transformar archivo (6)' =
+		let
+		    Origen = (Parámetro5 as binary) => let
+		    Origen = Excel.Workbook(Parámetro5, null, true),
+		    #"Sales Territory_data_Sheet" = Origen{[Item="Sales Territory_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(#"Sales Territory_data_Sheet", [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+		in
+		    Origen
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transformar archivo de ejemplo (5)""}" ]
+	lineageTag: 20a855fb-39c6-4f6e-9400-be4c49940d18
+	queryGroup: 'Transformar archivo de Sales Order_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_ResultType = Function
+
+expression 'Transformar archivo de ejemplo (6)' =
+		let
+		    Origen = Excel.Workbook(Parámetro6, null, true),
+		    Sales_data_Sheet = Origen{[Item="Sales_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(Sales_data_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+	lineageTag: b2584c2e-adb0-4715-928c-da1d971b0938
+	queryGroup: 'Transformar archivo de Sales Territory_data2 (2)'
+
+	annotation PBI_ResultType = Table
+
+expression 'Archivo de ejemplo (7)' =
+		let
+		    Origen = SharePoint.Files("https://alumnosunir-my.sharepoint.com/personal/angie_vallemere5559_comunidadunir_net", [ApiVersion = 15]),
+		    #"Filas filtradas" = Table.SelectRows(Origen, each ([Name] = "AdventureWorks.xlsx")),
+		    #"Archivos ocultos filtrados1" = Table.SelectRows(#"Filas filtradas", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada1" = Table.AddColumn(#"Archivos ocultos filtrados1", "Transformar archivo", each #"Transformar archivo"([Content])),
+		    #"Columnas con nombre cambiado1" = Table.RenameColumns(#"Invocar función personalizada1", {"Name", "Source.Name"}),
+		    #"Archivos ocultos filtrados2" = Table.SelectRows(#"Columnas con nombre cambiado1", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada2" = Table.AddColumn(#"Archivos ocultos filtrados2", "Transformar archivo (3)", each #"Transformar archivo (3)"([Content])),
+		    #"Archivos ocultos filtrados3" = Table.SelectRows(#"Invocar función personalizada2", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada3" = Table.AddColumn(#"Archivos ocultos filtrados3", "Transformar archivo (4)", each #"Transformar archivo (4)"([Content])),
+		    #"Archivos ocultos filtrados4" = Table.SelectRows(#"Invocar función personalizada3", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada4" = Table.AddColumn(#"Archivos ocultos filtrados4", "Transformar archivo (5)", each #"Transformar archivo (5)"([Content])),
+		    #"Archivos ocultos filtrados5" = Table.SelectRows(#"Invocar función personalizada4", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada5" = Table.AddColumn(#"Archivos ocultos filtrados5", "Transformar archivo (6)", each #"Transformar archivo (6)"([Content])),
+		    Navegación1 = #"Invocar función personalizada5"{0}[Content]
+		in
+		    Navegación1
+	lineageTag: 7f6bb91b-a909-4c55-98ee-31d777c40338
+	queryGroup: 'Transformar archivo de Sales Territory_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transformar archivo (7)' =
+		let
+		    Origen = (Parámetro6 as binary) => let
+		    Origen = Excel.Workbook(Parámetro6, null, true),
+		    Sales_data_Sheet = Origen{[Item="Sales_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(Sales_data_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+		in
+		    Origen
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transformar archivo de ejemplo (6)""}" ]
+	lineageTag: baa7ebb7-f91e-4b87-85cd-e26baaaef0e5
+	queryGroup: 'Transformar archivo de Sales Territory_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_ResultType = Function
+
+expression 'Transformar archivo de ejemplo (7)' =
+		let
+		    Origen = Excel.Workbook(Parámetro7, null, true),
+		    Customer_data_Sheet = Origen{[Item="Customer_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(Customer_data_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+	lineageTag: e5611bc9-f250-4e8c-b055-16514c8c31cc
+	queryGroup: 'Transformar archivo de Sales_data2 (2)'
+
+	annotation PBI_ResultType = Table
+
+expression 'Archivo de ejemplo (2)' =
+		let
+		    Origen = SharePoint.Files("https://alumnosunir-my.sharepoint.com/personal/angie_vallemere5559_comunidadunir_net", [ApiVersion = 15]),
+		    #"Filas filtradas" = Table.SelectRows(Origen, each ([Name] = "AdventureWorks.xlsx")),
+		    #"Archivos ocultos filtrados1" = Table.SelectRows(#"Filas filtradas", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada1" = Table.AddColumn(#"Archivos ocultos filtrados1", "Transformar archivo", each #"Transformar archivo"([Content])),
+		    #"Columnas con nombre cambiado1" = Table.RenameColumns(#"Invocar función personalizada1", {"Name", "Source.Name"}),
+		    #"Archivos ocultos filtrados2" = Table.SelectRows(#"Columnas con nombre cambiado1", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada2" = Table.AddColumn(#"Archivos ocultos filtrados2", "Transformar archivo (3)", each #"Transformar archivo (3)"([Content])),
+		    #"Archivos ocultos filtrados3" = Table.SelectRows(#"Invocar función personalizada2", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada3" = Table.AddColumn(#"Archivos ocultos filtrados3", "Transformar archivo (4)", each #"Transformar archivo (4)"([Content])),
+		    #"Archivos ocultos filtrados4" = Table.SelectRows(#"Invocar función personalizada3", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada4" = Table.AddColumn(#"Archivos ocultos filtrados4", "Transformar archivo (5)", each #"Transformar archivo (5)"([Content])),
+		    #"Archivos ocultos filtrados5" = Table.SelectRows(#"Invocar función personalizada4", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada5" = Table.AddColumn(#"Archivos ocultos filtrados5", "Transformar archivo (6)", each #"Transformar archivo (6)"([Content])),
+		    #"Archivos ocultos filtrados6" = Table.SelectRows(#"Invocar función personalizada5", each [Attributes]?[Hidden]? <> true),
+		    #"Invocar función personalizada6" = Table.AddColumn(#"Archivos ocultos filtrados6", "Transformar archivo (7)", each #"Transformar archivo (7)"([Content])),
+		    Navegación1 = #"Invocar función personalizada6"{0}[Content]
+		in
+		    Navegación1
+	lineageTag: cc5cdf64-50d3-43e0-964d-01078dcc83bc
+	queryGroup: 'Transformar archivo de Sales_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_NavigationStepName = Navegación
+
+	annotation PBI_ResultType = Binary
+
+expression 'Transformar archivo (2)' =
+		let
+		    Origen = (Parámetro7 as binary) => let
+		    Origen = Excel.Workbook(Parámetro7, null, true),
+		    Customer_data_Sheet = Origen{[Item="Customer_data",Kind="Sheet"]}[Data],
+		    #"Encabezados promovidos" = Table.PromoteHeaders(Customer_data_Sheet, [PromoteAllScalars=true])
+		in
+		    #"Encabezados promovidos"
+		in
+		    Origen
+	mAttributes: [ FunctionQueryBinding = "{""exemplarFormulaName"":""Transformar archivo de ejemplo (7)""}" ]
+	lineageTag: a36b7a14-b35a-4e80-97ea-7f230f91bf57
+	queryGroup: 'Transformar archivo de Sales_data2 (2)\Consultas auxiliares'
+
+	annotation PBI_ResultType = Function
+

@@ -1,0 +1,24 @@
+relationship 85950313-ea47-4dd1-89bf-7416bb3d5ecb
+	joinOnDateBehavior: datePartOnly
+	fromColumn: Date_data.Date
+	toColumn: LocalDateTable_7e6a95ff-32d1-4303-b833-60da187f0ce8.Date
+
+relationship AutoDetected_3e833265-195e-45c6-990d-93c9190345ae
+	crossFilteringBehavior: bothDirections
+	fromColumn: Sales_data.ProductKey
+	toColumn: Product_data.ProductKey
+
+relationship AutoDetected_eee723ac-dd9a-4f3d-b9d3-e2fda04665b9
+	fromColumn: Sales_data.SalesTerritoryKey
+	toColumn: 'Sales Territory_data'.SalesTerritoryKey
+
+relationship 0f03734f-82e2-bea0-2482-2b6a7cbbda0e
+	fromColumn: Sales_data.OrderDateKey
+	toColumn: Date_data.DateKey
+
+relationship AutoDetected_ca3a73e3-4ccb-4992-b89a-ad05f280f1bd
+	crossFilteringBehavior: bothDirections
+	fromCardinality: one
+	fromColumn: 'Sales Order_data'.SalesOrderLineKey
+	toColumn: Sales_data.SalesOrderLineKey
+
